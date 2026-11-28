@@ -1,0 +1,21 @@
+/* Only the illustration and the air behind it move. Both layers share the
+   same pause control and remain still when reduced motion is requested. */
+.slipstream { stroke: #ffffffc4; stroke-width: 1.8; }
+.sky-rays path, .slipstream path { animation: air-descends 8.4s linear infinite both; animation-delay: -3.3s; animation-play-state: paused; }
+.sky-rays path:nth-child(2n), .slipstream path:nth-child(2n) { animation-duration: 7.7s; animation-delay: -5.9s; }
+.sky-rays path:nth-child(3n), .slipstream path:nth-child(3n) { animation-duration: 10.3s; animation-delay: -2.8s; }
+.sky-rays path:nth-child(4n) { animation-delay: -6.5s; }
+.opening[data-in-sky]:not([data-motion-paused]) :is(.sky-rays,.slipstream) path { animation-play-state: running; }
+@keyframes air-descends {
+  0% { transform: translate(14px,-28px); opacity: 0; }
+  18% { opacity: .9; } 76% { opacity: .84; }
+  100% { transform: translate(-16px,32px); opacity: 0; }
+}
+.opening .poster-image { transform-origin: 42% 55%; translate: var(--steer-x,0px) var(--steer-y,0px); rotate: var(--steer-roll,0deg); transition: translate .42s ease-out, rotate .42s ease-out; }
+.opening[data-in-sky]:not([data-live]) .poster-image { animation: poster-drift 8.2s ease-in-out infinite; }
+@keyframes poster-drift { 0%,100% { transform: scale(1.055) rotate(-.45deg); } 50% { transform: translate(2px,-4px) scale(1.055) rotate(.5deg); } }
+.opening[data-motion-paused]:not([data-live]) .poster-image { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .opening .poster-image { translate: none; rotate: none; }
+  .motion-switch { display: none; }
+}
