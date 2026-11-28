@@ -32,6 +32,8 @@ npm start -- --listen 4173
 
 Open [localhost:4173](http://localhost:4173) to preview the production build. `npm start` serves the last export, so rebuild after making changes. To deploy, publish the contents of **`out/`** at the root of a static host, including `_next/` and `plates/`. The export setting is in [next.config.ts](next.config.ts).
 
+For visitor and page-view counts, enable **Web Analytics** in the Vercel project, deploy, and visit the production site. Counts appear in the project's **Analytics** tab. The local static preview does not send visits.
+
 ## Edit the story
 
 | To change | Start here |

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import "./hero-motion.css";
 
@@ -14,5 +15,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#edf3fa" };
 
 export default function RootLayout({ children }: Readonly<{children: React.ReactNode}>) {
-  return <html lang="en" className={`${sans.variable} ${display.variable}`}><body>{children}</body></html>;
+  return <html lang="en" className={`${sans.variable} ${display.variable}`}><body>
+    {children}
+    {process.env.VERCEL === "1" && <Analytics/>}
+  </body></html>;
 }
