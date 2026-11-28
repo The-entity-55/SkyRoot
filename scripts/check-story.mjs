@@ -21,9 +21,28 @@ const at = (page,id) => page.locator(`#${id}`).evaluate(el=>el.scrollIntoView({b
 async function fits(page) {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'The document must fit the viewport');
 }
+async function checkTouchScrub(page) {
+  await at(page,'vikram-2'); await current(page,'vikram-2');
+  const stage = page.locator('.live-frame[data-on]'), box = await stage.boundingBox();
+  const input = await page.context().newCDPSession(page);
+  const touch = (type,offset) => input.send('Input.dispatchTouchEvent',{type,touchPoints:offset === undefined ? [] : [{x:box.width/2,y:box.y+box.height-16-offset}]});
+  await touch('touchStart',0);
+  try {
+    for (const offset of [80,160,240]) await touch('touchMove',offset);
+    // The first-stage label fades in before the chapter counter changes.
+    await page.waitForFunction(()=>{
+      const opacity = Number(document.querySelector('.live-surface .pin:not([hidden])')?.style.opacity);
+      return opacity > 0 && opacity < 1;
+    });
+    await current(page,'vikram-2');
+    assert.ok(Math.abs((await stage.boundingBox()).y-box.y)<1, 'The rocket stage must stay pinned during a swipe');
+    for (const offset of [160,80,0]) await touch('touchMove',offset);
+    await page.waitForFunction(()=>!document.querySelector('.live-surface .pin:not([hidden])'));
+  } finally { await touch('touchEnd'); await input.detach(); }
+}
 try {
   const page=await browser.newPage({viewport:{width:1920,height:916}}); watch(page);
-  await page.goto(url); await page.locator('.live-surface[data-ready]').waitFor(); await page.evaluate(()=>document.fonts.ready);
+  await page.goto(url); await page.locator('.live-frame[data-on]').waitFor(); await page.evaluate(()=>document.fonts.ready);
   const all=await page.locator('[data-stop]').evaluateAll(nodes=>nodes.map(n=>n.id)); assert.equal(all.length,29);
   assert.deepEqual(await page.locator('a[href^="#"]').evaluateAll(nodes=>nodes.filter(a=>!document.getElementById(a.hash.slice(1))).map(a=>a.hash)),[]);
   await fits(page); await capture(page,'desktop-opening');
@@ -54,18 +73,21 @@ try {
   await at(page,'v1-exploded'); await current(page,'v1-exploded'); await page.waitForFunction(()=>document.querySelectorAll('.live-surface .pin:not([hidden])').length===8); await capture(page,'desktop-exploded');
   await page.locator('.footer-base').evaluate(el=>el.scrollIntoView({behavior:'instant',block:'end'})); await capture(page,'desktop-footer');
   await page.getByRole('link',{name:'Back to top',exact:true}).click(); await current(page,'top');
-
-  await page.setViewportSize({width:390,height:844}); await page.waitForFunction(()=>document.querySelector('#top .poster-window .live-surface')); await capture(page,'mobile-opening');
-  const menu=page.locator('.small-menu'); await menu.locator('summary').click(); await menu.getByRole('combobox').selectOption('v1-raman');
-  await current(page,'v1-raman'); assert.equal(await menu.getAttribute('open'),null); await fits(page); await capture(page,'mobile-chapter');
-  await page.emulateMedia({reducedMotion:'reduce'}); await page.waitForFunction(()=>!document.querySelector('[data-live]'));
-  await at(page,'the-family'); await current(page,'the-family'); await fits(page);
-  assert.ok(await page.locator('#the-family .poster-image').evaluate(img=>img.complete && img.naturalWidth>0));
-  await page.setViewportSize({width:320,height:640}); await fits(page);
   await page.close();
+
+  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}); watch(mobile);
+  await mobile.goto(url); await mobile.locator('.live-frame[data-on]').waitFor(); await capture(mobile,'mobile-opening');
+  const menu=mobile.locator('.small-menu'); await menu.locator('summary').tap(); await menu.getByRole('combobox').selectOption('v1-raman');
+  await current(mobile,'v1-raman'); assert.equal(await menu.getAttribute('open'),null); await fits(mobile); await capture(mobile,'mobile-chapter');
+  await checkTouchScrub(mobile);
+  await mobile.emulateMedia({reducedMotion:'reduce'}); await mobile.locator('.live-frame').waitFor({state:'hidden'});
+  await at(mobile,'the-family'); await current(mobile,'the-family'); await fits(mobile);
+  assert.ok(await mobile.locator('#the-family .poster-image').evaluate(img=>getComputedStyle(img).visibility==='visible' && img.complete && img.naturalWidth>0));
+  await mobile.setViewportSize({width:320,height:640}); await fits(mobile);
+  await mobile.close();
 
   const staticPage=await browser.newPage({javaScriptEnabled:false,viewport:{width:1280,height:720}}); watch(staticPage);
   await staticPage.goto(url+'/#v2-payload'); assert.ok(await staticPage.getByRole('heading',{name:'Bigger satellites',exact:true}).isVisible());
   assert.ok(await staticPage.locator('#v2-payload .poster-image').evaluate(img=>img.complete && img.naturalWidth>0));
-  await staticPage.close(); assert.deepEqual(faults,[]); console.log('Passed: 29 chapters, live models, directional hover, motion controls, mission/index navigation, mobile layout, reduced motion and no-JavaScript illustrations.');
+  await staticPage.close(); assert.deepEqual(faults,[]); console.log('Passed: 29 chapters, live models, directional hover, motion controls, mission/index navigation, mobile touch scrubbing, reduced motion and no-JavaScript illustrations.');
 } finally {await browser.close();}

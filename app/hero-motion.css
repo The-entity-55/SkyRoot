@@ -12,9 +12,9 @@
   100% { transform: translate(-16px,32px); opacity: 0; }
 }
 .opening .poster-image { transform-origin: 42% 55%; translate: var(--steer-x,0px) var(--steer-y,0px); rotate: var(--steer-roll,0deg); transition: translate .42s ease-out, rotate .42s ease-out; }
-.opening[data-in-sky]:not([data-live]) .poster-image { animation: poster-drift 8.2s ease-in-out infinite; }
+.opening[data-in-sky] .poster-image { animation: poster-drift 8.2s ease-in-out infinite; }
 @keyframes poster-drift { 0%,100% { transform: scale(1.055) rotate(-.45deg); } 50% { transform: translate(2px,-4px) scale(1.055) rotate(.5deg); } }
-.opening[data-motion-paused]:not([data-live]) .poster-image { animation-play-state: paused; }
+.opening[data-motion-paused] .poster-image, .live-frame[data-on] ~ .opening .poster-image { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .opening .poster-image { translate: none; rotate: none; }
   .motion-switch { display: none; }

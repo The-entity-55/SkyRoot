@@ -80,7 +80,7 @@ details[open] > summary .chevron { transform: translateY(.1em) rotate(225deg); }
 .poster-window { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
 .drawing-surface { position: absolute; height: 100svh; aspect-ratio: 4/3; left: 64%; top: 50%; transform: translate(-42%, -50%); pointer-events: none; }
 .drawing-surface canvas, .poster-image, .pins { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.story-panel[data-live] .poster-surface { visibility: hidden; }
+.live-frame[data-on] ~ .story-panel .poster-surface { visibility: hidden; }
 .pin { position: absolute; display: flex; align-items: center; transform: translateY(-50%); white-space: nowrap; color: #374657; }
 .pin i { position: relative; display: block; width: clamp(23px,3.8vw,75px); height: 1px; margin-right: clamp(6px,.64vw,12px); background: #8f9cadcf; }
 .pin i::before { content: ''; position: absolute; width: clamp(6px,.47vw,9px); height: clamp(6px,.47vw,9px); top: 50%; left: 0; transform: translate(-50%,-50%); background: #ee884c; border-radius: 50%; box-shadow: 0 0 0 clamp(3px,.22vw,4px) #f08b482e; }
@@ -167,13 +167,15 @@ details[open] > summary .chevron { transform: translateY(.1em) rotate(225deg); }
   body:has(.small-menu[open]) :is(.poster-image,.live-surface canvas) { opacity: .16; }
   .small-links { display: flex; flex-wrap: wrap; gap: 16px; margin: 6px 0; }.small-links .nav-link { font-size: 10px; padding-block: 8px; padding-inline: 0; letter-spacing: .09em; }
   .chapter-picker { display: block; margin: 12px 0; }.chapter-picker select { display: block; width: 100%; min-height: 44px; padding: 0; letter-spacing: normal; text-transform: none; font: 400 14px/1.4 var(--face-sans),sans-serif; color: var(--ink); border: 0; background: transparent; }
-  .live-frame { display: none; }
-  .story-panel,.story-panel.opening { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: clamp(13px,2.3svh,25px); padding: 62px var(--gutter) 25px; }
-  .poster-window { position: relative; inset: auto; width: calc(100% + 2 * var(--gutter)); margin-left: calc(-1 * var(--gutter)); height: clamp(195px,36svh,380px); flex: none; }
-  .drawing-surface { left: 42%; height: 100%; }
-  .story-panel.opening { padding-top: clamp(85px,12svh,135px); padding-bottom: 0; justify-content: space-between; }
-  .opening .poster-window { order: 1; height: clamp(205px,38svh,430px); flex: 1 0 auto; }
-  .opening .drawing-surface { left: 58%; height: 135%; top: 49%; }
+  .scroll-story { display: flex; flex-direction: column; --art-height: min(38svh,380px); --stage-height: calc(62px + var(--art-height)); }
+  /* Start in the opening's illustration slot, then stick above the scrolling copy. */
+  .live-frame { flex: none; height: var(--stage-height); margin: calc(0px - var(--stage-height)) 0 0; z-index: 3; }
+  .live-frame::before { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent, #f1f5fb 16px, #f1f5fb calc(100% - 12px), transparent); opacity: calc(1 - var(--opening-weight,1)); }
+  .story-panel,.story-panel.opening { min-height: 100svh; flex-direction: column; align-items: stretch; gap: clamp(13px,2.3svh,25px); padding: 0 var(--gutter) 25px; }
+  .poster-window { position: relative; inset: auto; width: calc(100% + 2 * var(--gutter)); margin-left: calc(-1 * var(--gutter)); height: var(--stage-height); flex: none; }
+  .drawing-surface { left: calc(42% + 16% * var(--opening-weight,0)); top: auto; bottom: 0; height: var(--art-height); transform-origin: 42% 75%; transform: translateX(-42%) scale(calc(1 + .75 * var(--opening-weight,0))); }
+  .story-panel.opening { --opening-weight: 1; order: -1; padding-top: clamp(85px,12svh,135px); padding-bottom: 0; justify-content: space-between; }
+  .opening .poster-window { order: 1; }
   .opening-sky svg { width: 195%; margin-left: -61%; }
   .opening-copy { width: 100%; max-width: none; order: 0; }
   .opening h1 { font-size: clamp(32px,10.6vw,86px); margin: .19em 0 .20em; }
@@ -181,7 +183,7 @@ details[open] > summary .chevron { transform: translateY(.1em) rotate(225deg); }
   .opening .narrative { font-size: clamp(16px,3.8vw,20px); line-height: 1.55; max-width: 38ch; }
   .inline-stats { gap: 12px clamp(14px,4vw,28px); }.opening-stats { margin-top: 28px; }.opening-stats dd { font-size: clamp(13px,3.34vw,22px); }.stats dt { font-size: clamp(8px,1.86vw,11px); }
   .hero-controls { margin-top: 16px; }.scroll-cue { font-size: 10px; gap: 9px; }.scroll-cue i { height: 22px; }
-  .chapter-copy { align-self: center; width: min(100%,510px); }
+  .chapter-copy { align-self: center; width: min(100%,510px); margin-block: auto; }
   .chapter-copy .kicker { font-size: clamp(11px,2.6vw,14px); }.chapter-copy h2 { font-size: clamp(24px,5.7vw,33px); line-height: 1.23; margin: .63em 0 .55em; }
   .narrative { font-size: clamp(15px,3.5vw,18px); }.card-stats dd { font-size: clamp(16px,3.8vw,21px); }
   .detail-list li, .date-list li { font-size: clamp(13px,3.2vw,16px); }
